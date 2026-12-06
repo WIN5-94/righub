@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Вход — RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="garage-slot p-4">
+        <h1 class="h4 fw-bold brand-font text-white mb-3 text-center">ВХОД В RIGHUB</h1>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small text-secondary">Логин или Email</label>
+            <input type="text" name="login_input" class="form-control bg-dark text-white border-secondary" required placeholder="demo">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-secondary">Пароль</label>
+            <input type="password" name="password" class="form-control bg-dark text-white border-secondary" required placeholder="demo1234">
+          </div>
+          <button type="submit" class="btn btn-neon-purple w-100 rounded-pill py-2">Войти в гараж</button>
+        </form>
+        <div class="text-center mt-3 small text-secondary">
+          Демо-аккаунт: <code class="text-info">demo</code> / <code class="text-info">demo1234</code><br>
+          Нет аккаунта? <a href="{{ url_for('register') }}" class="text-info">Зарегистрироваться</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

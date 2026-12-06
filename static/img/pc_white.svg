@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" fill="none">
+  <defs>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="whiteChassis" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="210" cy="185" rx="180" ry="150" fill="url(#glowB)"/>
+  <rect x="95" y="42" width="230" height="270" rx="14" fill="url(#whiteChassis)" stroke="#38bdf8" stroke-width="3"/>
+  <rect x="110" y="58" width="142" height="230" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="175" cy="125" r="22" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="175" y="129" fill="#e0f2fe" font-family="sans-serif" font-weight="bold" font-size="9" text-anchor="middle">X3D</text>
+  <rect x="122" y="182" width="118" height="32" rx="6" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+  <text x="181" y="202" fill="#0f172a" font-family="sans-serif" font-weight="bold" font-size="9" text-anchor="middle">RTX 4080 SUPER</text>
+  <g stroke="#38bdf8" stroke-width="2.5" fill="#e2e8f0">
+    <circle cx="288" cy="102" r="24"/>
+    <circle cx="288" cy="172" r="24"/>
+    <circle cx="288" cy="242" r="24"/>
+  </g>
+  <g fill="#0ea5e9">
+    <circle cx="288" cy="102" r="8"/>
+    <circle cx="288" cy="172" r="8"/>
+    <circle cx="288" cy="242" r="8"/>
+  </g>
+</svg>

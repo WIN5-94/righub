@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card with context %}
+{% block title %}{{ title }} — каталог RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4" data-filter-scope>
+  <div class="page-head">
+    <span class="section-kicker">CATALOG</span>
+    <h1 class="h2 fw-bold brand-font text-white mb-1">{{ title|upper }}</h1>
+    <p class="text-secondary mb-0">Нажми «Добавить в сетап», и товар встанет в нужный слот твоего гаража.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 my-4">
+    <a href="{{ url_for('catalog') }}" class="filter-chip text-decoration-none {% if not cat %}active{% endif %}">Всё <span class="chip-count">{{ counts.values()|sum }}</span></a>
+    {% for key, t, sub in CATEGORIES %}
+      {% if key in ('cpu', 'gpu') %}
+        <a href="{{ url_for('parts_page', kind=key) }}" class="filter-chip text-decoration-none">{{ t }}</a>
+      {% else %}
+        <a href="{{ url_for('catalog', cat=key) }}" class="filter-chip text-decoration-none {% if cat == key %}active{% endif %}">{{ t }} <span class="chip-count">{{ counts.get(key, 0) }}</span></a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4">
+    {% for p in products %}
+    <div class="col filter-item" data-group="all" data-search="{{ p.brand }} {{ p.name }} {{ p.badge or '' }}">
+      {{ product_card(p, fav_ids) }}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="empty-state text-center text-secondary py-5" style="display:none;">Ничего не нашлось.</div>
+</div>
+{% endblock %}

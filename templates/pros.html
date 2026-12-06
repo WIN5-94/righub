@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import person_card with context %}
+{% block title %}Киберспортсмены, стримеры и ютуберы — сетапы | RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4" data-filter-scope data-initial="{{ active_type }}">
+  <div class="page-head">
+    <span class="section-kicker">PLAY LIKE THE PROS</span>
+    <h1 class="h2 fw-bold brand-font text-white mb-1">ИГРОКИ И БЛОГЕРЫ</h1>
+    <p class="text-secondary mb-0">Сетапы киберспортсменов CS2, Dota 2, LoL и Valorant, стримеров и ютуберов про железо. Настройки — по открытым данным, у игроков они часто меняются.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 my-4">
+    <button class="filter-chip active" data-filter="all">Все <span class="chip-count">{{ people|length }}</span></button>
+    {% for t, (label, icon) in PEOPLE_TYPES.items() %}
+      <button class="filter-chip" data-filter="{{ t }}"><i class="bi {{ icon }}"></i> {{ label }} <span class="chip-count">{{ counts[t] }}</span></button>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4">
+    {% for p in people %}
+    <div class="col filter-item" data-group="{{ p.type }}" data-search="{{ p.nickname }} {{ p.real_name }} {{ p.team_or_channel }} {{ p.game }}">
+      {{ person_card(p) }}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="empty-state text-center text-secondary py-5" style="display:none;">Никого не нашлось.</div>
+</div>
+{% endblock %}

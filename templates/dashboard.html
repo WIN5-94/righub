@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Мой Гараж Сетапа — Dashboard | RigHub{% endblock %}
+
+{% from "_macros.html" import photo with context %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <span class="text-info small fw-bold text-uppercase">PERSONAL VISUAL SPACE</span>
+      <h1 class="h3 fw-bold brand-font text-white mb-0">{{ user_build.title }}</h1>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="px-4 py-2 rounded-pill bg-dark border border-secondary border-opacity-50">
+        <span class="text-secondary small me-2">Бюджет сетапа:</span>
+        <span class="fs-4 fw-bold text-white">${{ "%.0f"|format(user_build.total_price) }}</span>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-light rounded-pill">← В каталог</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: 5 Visual Setup Slots -->
+    <div class="col-lg-8">
+      <h2 class="h5 fw-bold brand-font mb-3">СЛОТЫ РАБОЧЕГО МЕСТА</h2>
+      {% set slot_names = [
+        ('pc_build', 'Системный блок (PC Build)', 'bi-pc-display'),
+        ('mouse', 'Игровая мышь (Mouse)', 'bi-mouse2'),
+        ('keyboard', 'Клавиатура (Keyboard)', 'bi-keyboard'),
+        ('mousepad', 'Коврик (Mousepad)', 'bi-aspect-ratio'),
+        ('headset', 'Гарнитура (Headset)', 'bi-headphones')
+      ] %}
+
+      <div class="d-flex flex-column gap-3">
+        {% for slot_key, slot_title, icon in slot_names %}
+        {% set item = equipped.get(slot_key) %}
+        <div class="garage-slot">
+          <div class="row align-items-center g-3">
+            <div class="col-auto">
+              <div class="rounded-3 bg-dark d-flex align-items-center justify-content-center overflow-hidden slot-thumb">
+                {% if item %}
+                  {{ photo(item.image_url, item.name, item.category, 200) }}
+                {% else %}
+                  <i class="bi {{ icon }} fs-2 text-secondary"></i>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="small text-info fw-semibold">{{ slot_title }}</div>
+              {% if item %}
+                <div class="h6 fw-bold text-white mb-1">{{ item.brand }} {{ item.name }}</div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <span class="fw-bold text-warning">${{ "%.0f"|format(item.price) }}</span>
+                  {% if item.badge %}
+                    <span class="badge bg-dark border border-secondary text-light">{{ item.badge }}</span>
+                  {% endif %}
+                </div>
+              {% else %}
+                <div class="text-secondary small">Слот пуст — выберите девайс из списка справа</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-4 d-flex gap-2">
+              <select class="form-select form-select-sm bg-dark text-white border-secondary swap-select">
+                <option value="">Выбрать / заменить...</option>
+                {% for opt in products_by_slot[slot_key] %}
+                  <option value="{{ opt.id }}" {% if item and item.id == opt.id %}selected{% endif %}>
+                    {{ opt.brand }} {{ opt.name }} (${{ "%.0f"|format(opt.price) }})
+                  </option>
+                {% endfor %}
+              </select>
+              {% if item %}
+                <button class="btn btn-sm btn-outline-danger btn-remove-slot" data-slot="{{ slot_key }}" title="Очистить слот">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right: Visual Analytics & Pro Match Meter -->
+    <div class="col-lg-4">
+      <div class="garage-slot mb-4">
+        <h3 class="h6 fw-bold brand-font mb-3"><i class="bi bi-pie-chart-fill text-info me-2"></i>РАСПРЕДЕЛЕНИЕ БЮДЖЕТА</h3>
+        <div style="max-height: 230px;" class="d-flex justify-content-center">
+          <canvas id="budgetChart"></canvas>
+        </div>
+      </div>
+
+      <div class="garage-slot">
+        <h3 class="h6 fw-bold brand-font mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>СОВПАДЕНИЕ С PRO И БЛОГЕРАМИ</h3>
+        {% for pm in pro_matches %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <a href="{{ url_for('pro_detail', slug=pm.slug) }}" class="text-white text-decoration-none fw-semibold">
+              {{ pm.nickname }}
+            </a> <span class="text-secondary" style="font-size:.72rem;">{{ pm.type_label }}</span>
+            <span class="text-secondary">{{ pm.overlap }}/{{ pm.total }} · <strong class="text-white">{{ pm.percent }}%</strong></span>
+          </div>
+          <div class="progress bg-dark" style="height: 8px;">
+            <div class="progress-bar" role="progressbar"
+                 style="width: {{ pm.percent }}%; background-color: {{ pm.accent_color }};"></div>
+          </div>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('pros_page') }}" class="small text-info text-decoration-none">Все игроки и блогеры →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Section -->
+  {% if favorites %}
+  <div class="mt-5">
+    <h2 class="h5 fw-bold brand-font mb-3">ИЗБРАННОЕ (ХОЧУ КУПИТЬ)</h2>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-md-4">
+      {% for fav in favorites %}
+      <div class="col">
+        <div class="product-card p-3">
+          <div class="fav-thumb mb-2">{{ photo(fav.image_url, fav.name, fav.category, 400) }}</div>
+          <div class="small text-secondary">{{ fav.brand }}</div>
+          <div class="fw-bold text-white mb-2">{{ fav.name }} — ${{ "%.0f"|format(fav.price) }}</div>
+          <button class="btn btn-sm btn-neon-purple w-100 rounded-pill btn-add-setup" data-product-id="{{ fav.id }}">
+            Установить в сетап
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const ctx = document.getElementById("budgetChart");
+  if (ctx) {
+    const labels = {{ chart_labels|safe }};
+    const values = {{ chart_values|safe }};
+    new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: ["#a855f7", "#38bdf8", "#ec4899", "#f97316", "#eab308"],
+          borderColor: "#161920",
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

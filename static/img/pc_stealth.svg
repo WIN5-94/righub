@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" fill="none">
+  <defs>
+    <radialGradient id="glowG" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="210" cy="185" rx="175" ry="145" fill="url(#glowG)"/>
+  <rect x="100" y="45" width="220" height="265" rx="12" fill="#181b22" stroke="#10b981" stroke-width="2.5"/>
+  <rect x="115" y="60" width="135" height="225" rx="6" fill="#0d0f14" stroke="#2d3342"/>
+  <circle cx="175" cy="125" r="20" fill="#10b981" fill-opacity="0.2" stroke="#34d399" stroke-width="2"/>
+  <rect x="125" y="182" width="115" height="30" rx="5" fill="#1f2430" stroke="#10b981" stroke-width="1.5"/>
+  <text x="182" y="201" fill="#a7f3d0" font-family="sans-serif" font-weight="bold" font-size="9" text-anchor="middle">GEFORCE RTX 4070</text>
+  <g stroke="#10b981" stroke-width="2" fill="#14171f">
+    <circle cx="285" cy="105" r="22"/>
+    <circle cx="285" cy="172" r="22"/>
+    <circle cx="285" cy="239" r="22"/>
+  </g>
+</svg>

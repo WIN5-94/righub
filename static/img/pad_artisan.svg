@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" fill="none">
+  <polygon points="55,55 305,45 285,195 35,205" fill="#1a1d26" stroke="#a855f7" stroke-width="3"/>
+  <polygon points="62,62 296,53 278,187 44,196" fill="#13161e" stroke="#ec4899" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="235" y="172" fill="#c084fc" font-family="sans-serif" font-weight="bold" font-size="12" transform="rotate(-3 235 172)">ARTISAN FX</text>
+</svg>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo, build_card with context %}
+{% block title %}{{ build.title }} — сборка | RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <a href="{{ url_for('builds_page') }}" class="small text-secondary text-decoration-none"><i class="bi bi-arrow-left"></i> Все сборки</a>
+
+  <div class="hero-slide-box hero-photo mt-2 mb-4" style="--accent: {{ build.accent_color }}; min-height: 360px;">
+    {{ photo(build.cover_img, build.title, 'pc_build', 1600, 'hero-bg') }}
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <span class="hero-badge">{{ build.group_label }} · {{ build.author }}</span>
+      <h1 class="display-6 fw-bold brand-font text-white">{{ build.title }}</h1>
+      <p class="text-light opacity-75">{{ build.description }}</p>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        {% for k, v in build.specs.items() %}<span class="spec-chip"><span class="text-secondary">{{ k }}:</span> {{ v }}</span>{% endfor %}
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="fs-3 fw-bold text-white">Итого: ${{ "%.0f"|format(build.total_price) }}</span>
+        {% if current_user_id %}
+          <form action="{{ url_for('clone_build', build_id=build.id) }}" method="POST">
+            <button type="submit" class="btn btn-neon-purple btn-lg rounded-pill px-4"><i class="bi bi-copy me-1"></i> Клонировать себе</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-neon-purple btn-lg rounded-pill px-4" data-clone-build="{{ build.id }}">Войти и клонировать</a>
+        {% endif %}
+        {% if person %}
+          <a href="{{ url_for('pro_detail', slug=person.slug) }}" class="btn btn-outline-light btn-lg rounded-pill px-4">Профиль {{ person.nickname }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% include "_setup_items.html" %}
+
+  {% if similar %}
+  <section class="mt-5">
+    <h2 class="h5 fw-bold brand-font mb-3 text-white">ПОХОЖИЕ СБОРКИ</h2>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3">
+      {% for b in similar %}<div class="col">{{ build_card(b) }}</div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

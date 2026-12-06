@@ -1,0 +1,80 @@
+{# Фото с запасной SVG-картинкой, если CDN недоступен #}
+{% macro photo(url, alt, category='pc_build', width=800, cls='', style='') -%}
+<img src="{{ url|img(width) }}" alt="{{ alt }}" loading="lazy" class="{{ cls }}" style="{{ style }}"
+     onerror="this.onerror=null;this.src='{{ fallback_for(category) }}';this.classList.add('is-fallback');">
+{%- endmacro %}
+
+{% macro product_card(p, fav_ids) %}
+<div class="product-card">
+  <div class="product-img-wrap">
+    {{ photo(p.image_url, p.name, p.category, 600) }}
+    <button class="btn-fav {% if p.id in fav_ids %}liked{% endif %}" data-product-id="{{ p.id }}" title="В избранное">
+      <i class="bi {% if p.id in fav_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+    </button>
+    {% if p.badge %}<span class="badge-tag badge-{{ p.badge_color }}">{{ p.badge }}</span>{% endif %}
+  </div>
+  <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+    <div>
+      <div class="text-secondary small fw-semibold">{{ p.brand }}</div>
+      <h3 class="h6 fw-bold text-white mb-2">{{ p.name }}</h3>
+      <div class="d-flex flex-wrap gap-1 mb-3">
+        {% for sk, sv in p.specs.items() %}{% if loop.index <= 2 %}
+          <span class="badge bg-dark border border-secondary border-opacity-25 text-secondary fw-normal">{{ sv }}</span>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+    <div>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fs-5 fw-bold text-white">${{ "%.0f"|format(p.price) }}</span>
+        <span class="text-secondary" style="font-size:0.78rem;"><i class="bi bi-star-fill text-warning"></i> в {{ p.picks_count }} сборках</span>
+      </div>
+      <button class="btn btn-neon-purple btn-sm w-100 rounded-pill btn-add-setup" data-product-id="{{ p.id }}">Добавить в сетап +</button>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro build_card(b) %}
+<a href="{{ url_for('build_detail', slug=b.slug) }}" class="build-card text-decoration-none" style="--accent: {{ b.accent_color }};">
+  <div class="build-card-img">
+    {{ photo(b.cover_img, b.title, 'pc_build', 700) }}
+    <span class="build-group-pill">{{ b.group_label }}</span>
+    <span class="build-price" data-count="{{ b.total_price|round|int }}" data-prefix="$">${{ "%.0f"|format(b.total_price) }}</span>
+  </div>
+  <div class="p-3">
+    <div class="small text-secondary mb-1">{{ b.author }}</div>
+    <h3 class="h6 fw-bold text-white mb-2">{{ b.title }}</h3>
+    <div class="d-flex flex-wrap gap-1">
+      {% for k in ('CPU', 'GPU') %}{% if b.specs.get(k) %}
+        <span class="mini-chip"><span>{{ k }}</span> {{ b.specs[k] }}</span>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+</a>
+{% endmacro %}
+
+{% macro person_card(p) %}
+<a href="{{ url_for('pro_detail', slug=p.slug) }}" class="person-card text-decoration-none" style="--accent: {{ p.accent_color }};">
+  <div class="person-cover">
+    {{ photo(p.cover_img, p.nickname ~ ' setup', 'pc_build', 600) }}
+    <span class="person-type"><i class="bi {{ p.type_icon }}"></i> {{ p.type_label }}</span>
+  </div>
+  <div class="person-body">
+    <div class="person-avatar">{% if p.avatar %}<img src="{{ p.avatar }}" alt="{{ p.nickname }}">{% else %}{{ p.nickname|initials }}{% endif %}</div>
+    <div class="d-flex align-items-center gap-2">
+      <h3 class="h5 fw-bold text-white mb-0 brand-font">{{ p.nickname }}</h3>
+      {% if p.country in FLAGS %}<span title="{{ p.country }}">{{ FLAGS[p.country] }}</span>{% endif %}
+    </div>
+    <div class="small text-secondary mb-2">{{ p.team_or_channel }} · {{ p.game }}</div>
+    <div class="d-flex flex-wrap gap-1 mb-3">
+      {% for k, v in p.settings.items() %}{% if loop.index <= 3 %}
+        <span class="mini-chip"><span>{{ k }}</span> {{ v }}</span>
+      {% endif %}{% endfor %}
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-auto">
+      <span class="small text-secondary">Сетап</span>
+      <span class="fw-bold text-white">${{ "%.0f"|format(p.total_price or 0) }} <i class="bi bi-arrow-right-short"></i></span>
+    </div>
+  </div>
+</a>
+{% endmacro %}

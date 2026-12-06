@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена | RigHub{% endblock %}
+{% block content %}
+<div class="container text-center py-5">
+  <div class="display-1 fw-bold brand-font" style="color:#a855f7;">404</div>
+  <p class="text-secondary mb-4">Такой страницы нет. Возможно, сборку переименовали.</p>
+  <a href="{{ url_for('builds_page') }}" class="btn btn-neon-purple rounded-pill px-4 me-2">Все сборки</a>
+  <a href="{{ url_for('index') }}" class="btn btn-outline-light rounded-pill px-4">На главную</a>
+</div>
+{% endblock %}

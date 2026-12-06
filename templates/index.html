@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo, build_card, person_card with context %}
+{% block title %}RigHub — сборки ПК, периферия и сетапы про-игроков{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+
+  <!-- 1. Баннеры -->
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+    <div class="carousel-inner rounded-4 overflow-hidden">
+      {% for b in banners %}
+      <div class="carousel-item {% if loop.first %}active{% endif %}">
+        <div class="hero-slide-box hero-photo" style="--accent: {{ b.accent_color }};">
+          {{ photo(b.cover_img, b.title, 'pc_build', 1600, 'hero-bg') }}
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <div class="hero-meta">{{ b.group_label }}, {{ b.author }}</div>
+            <h1 class="display-5 fw-bold brand-font text-white mb-2">{{ b.title }}</h1>
+            <p class="lead text-light opacity-75 mb-3">{{ b.description }}</p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              {% for k, v in b.specs.items() %}<span class="spec-chip"><span class="text-secondary">{{ k }}:</span> {{ v }}</span>{% endfor %}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <span class="fs-3 fw-bold text-white" data-count="{{ b.total_price|round|int }}" data-prefix="$">${{ "%.0f"|format(b.total_price) }}</span>
+              <a href="{{ url_for('build_detail', slug=b.slug) }}" class="btn btn-neon-purple btn-lg rounded-pill px-4 fx-magnet">Смотреть сборку</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" style="width:4%;"><span class="carousel-control-prev-icon"></span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" style="width:4%;"><span class="carousel-control-next-icon"></span></button>
+  </div>
+  <div class="hero-thumbs">
+    {% for b in banners %}
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ loop.index0 }}" class="{% if loop.first %}active{% endif %}" aria-label="{{ b.title }}">
+        <span class="ht-bar" style="background: {{ b.accent_color }};"></span>{{ b.title }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <!-- Бегущая лента брендов -->
+  <div class="brand-marquee" aria-label="Бренды в каталоге">
+    <div class="bm-track">
+      {% for _ in range(2) %}
+        <div class="bm-group" {% if loop.index == 2 %}aria-hidden="true"{% endif %}>
+          {% for br in brands %}<span>{{ br }}</span>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 2. Категории: каждая кнопка ведёт на свою страницу -->
+  <section class="home-sec">
+    <div class="home-head">
+      <h2 class="home-title">Каталог</h2>
+      <a href="{{ url_for('catalog') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">Весь каталог, {{ products_count }} товаров</a>
+    </div>
+    <div class="home-cats">
+      {% for key, title, sub in CATEGORIES %}
+      <a class="home-cat" href="{% if key in ('cpu', 'gpu') %}{{ url_for('parts_page', kind=key) }}{% else %}{{ url_for('catalog', cat=key) }}{% endif %}">
+        {{ photo(cat_cover.get(key, ''), title, key, 500, 'home-cat-img') }}
+        <span class="home-cat-label">
+          <b>{{ title }}</b>
+          <small>{{ cat_count.get(key, 0) }} моделей</small>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 3. Бюджет -->
+  <section class="home-sec">
+    <div class="home-head">
+      <h2 class="home-title">Сборки под твой бюджет</h2>
+      <span class="text-secondary small">Цена за весь сетап: ПК и вся периферия</span>
+    </div>
+    <div class="home-budgets">
+      {% for key, label, lo, hi in budgets %}
+      {% set n = budget_count[key] %}
+      <a class="home-budget" href="{{ url_for('builds_page', budget=key) }}">
+        <b>{{ label }}</b>
+        <small>{{ n }} {{ 'сборка' if n % 10 == 1 and n % 100 != 11 else 'сборки' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'сборок' }}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 4. Популярные сборки -->
+  <section class="home-sec">
+    <div class="home-head">
+      <h2 class="home-title">Популярные сборки</h2>
+      <a href="{{ url_for('builds_page') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">Все сборки, {{ builds_count }}</a>
+    </div>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      {% for b in popular %}<div class="col">{{ build_card(b) }}</div>{% endfor %}
+    </div>
+  </section>
+
+  <!-- 5. Игроки и блогеры -->
+  <section class="home-sec">
+    <div class="home-head">
+      <h2 class="home-title">Играй как про</h2>
+      <a href="{{ url_for('pros_page') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">Все игроки и блогеры, {{ people_total }}</a>
+    </div>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      {% for p in people %}<div class="col">{{ person_card(p) }}</div>{% endfor %}
+    </div>
+  </section>
+
+  <!-- 6. Сравни с про -->
+  <section class="home-sec">
+    <div class="home-compare">
+      <div>
+        {% if top_match %}
+          <h2 class="home-title mb-2">Твой сетап больше всего похож на сетап {{ top_match.nickname }}</h2>
+          <p class="text-secondary mb-0">{{ top_match.overlap }} из {{ top_match.total }} девайсов совпадают. Поменяй пару слотов в гараже, и совпадение вырастет.</p>
+        {% else %}
+          <h2 class="home-title mb-2">На сколько твой сетап совпадает с сетапом {{ example_person.nickname }}?</h2>
+          <p class="text-secondary mb-0">Собери свой сетап в гараже, и мы сравним его с сетапами {{ people_total }} игроков и блогеров.</p>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if current_user_id %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-neon-purple rounded-pill px-4 fx-magnet">Открыть гараж</a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-neon-purple rounded-pill px-4 fx-magnet">Создать гараж</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light rounded-pill px-4">Войти</a>
+          {% endif %}
+        </div>
+      </div>
+      {% set m = top_match or example_person %}
+      <div class="home-match" style="--accent: {{ m.accent_color }};" data-home-match>
+        <div class="person-avatar" style="margin:0;">{% if m.avatar %}<img src="{{ m.avatar }}" alt="{{ m.nickname }}">{% else %}{{ m.nickname|initials }}{% endif %}</div>
+        <div class="home-match-num"{% if top_match %} data-count="{{ top_match.percent }}" data-suffix="%"{% endif %}>{% if top_match %}{{ top_match.percent }}%{% else %}?%{% endif %}</div>
+        <div class="home-meter"><span style="width: {{ top_match.percent if top_match else 0 }}%;"></span></div>
+        <div class="small text-secondary">совпадение с {{ m.nickname }}</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

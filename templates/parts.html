@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo with context %}
+{% block title %}{{ conf.title|capitalize }} — каталог и сборки | RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4" data-filter-scope>
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="section-kicker">{{ conf.kicker }}</span>
+      <h1 class="h2 fw-bold brand-font text-white mb-1">{{ conf.title }}</h1>
+      <p class="text-secondary mb-0" style="max-width:720px;">{{ conf.lead }}</p>
+    </div>
+    <a href="{{ url_for('parts_page', kind=other_kind) }}" class="btn btn-sm btn-outline-light rounded-pill px-3">
+      {{ 'Видеокарты' if other_kind == 'gpu' else 'Процессоры' }} <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-4">
+    <div class="d-flex flex-wrap gap-2">
+      <button class="filter-chip active" data-filter="all">Все <span class="chip-count">{{ parts|length }}</span></button>
+      {% for br in brands %}
+        <button class="filter-chip" data-filter="{{ br }}">{{ br }} <span class="chip-count">{{ parts|selectattr('brand', 'equalto', br)|list|length }}</span></button>
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <label class="small text-secondary" for="sort-select">Сортировка</label>
+      <select id="sort-select" class="form-select form-select-sm bg-dark text-white border-secondary" style="width:auto;">
+        <option value="default">Сначала мощнее</option>
+        <option value="price-asc">Сначала дешевле</option>
+        <option value="price-desc">Сначала дороже</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4" id="builds-grid">
+    {% for p in parts %}
+    <div class="col filter-item" data-group="{{ p.brand }}" data-price="{{ p.price }}" data-order="{{ loop.index }}"
+         data-search="{{ p.brand }} {{ p.name }} {{ p.badge or '' }}">
+      <div class="product-card part-card part-{{ p.brand|lower }}">
+        <div class="product-img-wrap">
+          {{ photo(p.image_url, p.name, kind, 600) }}
+          <button class="btn-fav {% if p.id in fav_ids %}liked{% endif %}" data-product-id="{{ p.id }}" title="В избранное">
+            <i class="bi {% if p.id in fav_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+          </button>
+          {% if p.badge %}<span class="badge-tag badge-{{ p.badge_color }}">{{ p.badge }}</span>{% endif %}
+          <span class="brand-tag">{{ p.brand }}</span>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h3 class="h6 fw-bold text-white mb-2">{{ p.name }}</h3>
+          <dl class="part-specs mb-3">
+            {% for k, v in p.specs.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+          </dl>
+          <div class="mt-auto">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fs-5 fw-bold text-white">${{ "%.0f"|format(p.price) }}</span>
+              <span class="text-secondary" style="font-size:0.75rem;">{{ p.builds|length }} {{ 'сборка' if p.builds|length == 1 else 'сборки' if 2 <= p.builds|length <= 4 else 'сборок' }} на RigHub</span>
+            </div>
+            {% if p.builds %}
+              <div class="d-flex flex-wrap gap-1">
+                {% for b in p.builds[:3] %}
+                  <a href="{{ url_for('build_detail', slug=b.slug) }}" class="mini-chip text-decoration-none build-link" style="--accent: {{ b.accent_color }};">{{ b.title }}</a>
+                {% endfor %}
+                {% if p.builds|length > 3 %}<span class="mini-chip">+{{ p.builds|length - 3 }}</span>{% endif %}
+              </div>
+            {% else %}
+              <div class="small text-secondary">Пока нет готовых сборок с этой моделью</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="empty-state text-center text-secondary py-5" style="display:none;">Ничего не нашлось.</div>
+
+  <!-- Сравнительная таблица -->
+  <section class="mt-5">
+    <h2 class="h5 fw-bold brand-font mb-3 text-white">СРАВНЕНИЕ</h2>
+    <div class="table-responsive compare-wrap">
+      <table class="table table-dark table-hover align-middle mb-0 compare-table">
+        <thead>
+          <tr>
+            <th>Модель</th>
+            {% for c in conf.compare %}<th>{{ c }}</th>{% endfor %}
+            <th class="text-end">Цена</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in parts %}
+          <tr>
+            <td><span class="text-secondary small">{{ p.brand }}</span> <strong>{{ p.name }}</strong></td>
+            {% for c in conf.compare %}<td>{{ p.specs.get(c, '—') }}</td>{% endfor %}
+            <td class="text-end fw-bold">${{ "%.0f"|format(p.price) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-secondary mt-2"><i class="bi bi-info-circle"></i> Цены ориентировочные, по рекомендованным ценам производителей.</p>
+  </section>
+</div>
+{% endblock %}

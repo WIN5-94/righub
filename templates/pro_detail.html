@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo, person_card with context %}
+{% block title %}{{ profile.nickname }} — сетап и настройки | RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <a href="{{ url_for('pros_page', type=profile.type) }}" class="small text-secondary text-decoration-none"><i class="bi bi-arrow-left"></i> {{ profile.type_label }}</a>
+
+  <div class="hero-slide-box hero-photo mt-2 mb-4" style="--accent: {{ profile.accent_color }}; min-height: 340px;">
+    {{ photo(profile.cover_img, profile.nickname ~ ' setup', 'pc_build', 1600, 'hero-bg') }}
+    <div class="hero-shade"></div>
+    <div class="hero-content d-flex gap-4 align-items-start flex-wrap flex-md-nowrap">
+      <div class="profile-avatar">{% if profile.avatar %}<img src="{{ profile.avatar }}" alt="{{ profile.nickname }}">{% else %}{{ profile.nickname|initials }}{% endif %}</div>
+      <div>
+        <span class="hero-badge"><i class="bi {{ profile.type_icon }}"></i> {{ profile.team_or_channel }} · {{ profile.game }}</span>
+        <h1 class="display-5 fw-bold brand-font text-white mb-0">
+          {{ profile.nickname }} {% if profile.country in FLAGS %}<span class="fs-3">{{ FLAGS[profile.country] }}</span>{% endif %}
+        </h1>
+        {% if profile.real_name %}<div class="text-light opacity-75 mb-2">{{ profile.real_name }}</div>{% endif %}
+        <p class="text-light opacity-75">{{ profile.tagline }}</p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% for k, v in profile.settings.items() %}<span class="spec-chip"><span class="text-secondary">{{ k }}:</span> {{ v }}</span>{% endfor %}
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <span class="fs-3 fw-bold text-white">Сетап: ${{ "%.0f"|format(build.total_price) }}</span>
+          {% if current_user_id %}
+            <form action="{{ url_for('clone_build', build_id=build.id) }}" method="POST">
+              <button type="submit" class="btn btn-neon-purple btn-lg rounded-pill px-4"><i class="bi bi-copy me-1"></i> Клонировать весь сетап</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-neon-purple btn-lg rounded-pill px-4" data-clone-build="{{ build.id }}">Войти и клонировать</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% include "_setup_items.html" %}
+  <p class="small text-secondary mt-3"><i class="bi bi-info-circle"></i> Настройки и девайсы собраны по открытым источникам и могут отличаться от текущих.</p>
+
+  {% if others %}
+  <section class="mt-5">
+    <h2 class="h5 fw-bold brand-font mb-3 text-white">ЕЩЁ: {{ profile.type_label|upper }}</h2>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      {% for p in others %}<div class="col">{{ person_card(p) }}</div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

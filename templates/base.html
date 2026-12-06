@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RigHub — Gaming PC Marketplace & Pro Setups{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <div class="fx-progress" aria-hidden="true"></div>
+  <div class="fx-spotlight" aria-hidden="true"></div>
+
+  <!-- Sticky Dark Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-righub sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 brand-font fw-bold text-white" href="{{ url_for('index') }}">
+        <span class="badge rounded-3 p-2" style="background: linear-gradient(135deg,#a855f7,#ec4899);">
+          <i class="bi bi-cpu-fill fs-5"></i>
+        </span>
+        <span>Rig<span style="color:#a855f7;">Hub</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+          {% set ep = request.endpoint %}
+          <li class="nav-item"><a class="nav-link {% if ep == 'catalog' %}active{% endif %}" href="{{ url_for('catalog') }}">Каталог</a></li>
+          <li class="nav-item"><a class="nav-link {% if ep in ('builds_page','build_detail') %}active{% endif %}" href="{{ url_for('builds_page') }}">Сборки</a></li>
+          <li class="nav-item"><a class="nav-link {% if ep == 'parts_page' and request.view_args.kind == 'cpu' %}active{% endif %}" href="{{ url_for('parts_page', kind='cpu') }}">Процессоры</a></li>
+          <li class="nav-item"><a class="nav-link {% if ep == 'parts_page' and request.view_args.kind == 'gpu' %}active{% endif %}" href="{{ url_for('parts_page', kind='gpu') }}">Видеокарты</a></li>
+          <li class="nav-item"><a class="nav-link {% if ep in ('pros_page','pro_detail') %}active{% endif %}" href="{{ url_for('pros_page') }}">Игроки и блогеры</a></li>
+          <li class="nav-item"><a class="nav-link {% if ep == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Конфигуратор</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="position-relative">
+            <input type="text" id="navbar-search" class="form-control search-input-dark" placeholder="Поиск: donk, Wooting, RTX 5090...">
+          </div>
+
+          <span class="auth-area d-flex align-items-center gap-2">
+          {% if current_user %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-neon-purple btn-sm rounded-pill px-3">
+              <i class="bi bi-grid-1x2-fill me-1"></i> {{ current_user }} · Гараж
+            </a>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Выйти</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">Войти</a>
+            <a href="{{ url_for('register') }}" class="btn btn-neon-red btn-sm rounded-pill px-3 fx-magnet">Регистрация</a>
+          {% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-top border-secondary border-opacity-25 mt-5 py-4 text-secondary small">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div><strong class="text-white brand-font">RigHub</strong> · Игровой маркетплейс сборок ПК, периферии и киберспортивных сетапов.</div>
+      <div>Фото: <a href="https://unsplash.com" class="text-secondary" target="_blank" rel="noopener">Unsplash</a> · настройки игроков по открытым данным</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/fx.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

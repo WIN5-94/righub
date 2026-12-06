@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo with context %}
+{% block title %}Все сборки — медийки, про-игроки, стримеры | RigHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4" data-filter-scope data-initial="{{ active_group }}">
+  <div class="page-head">
+    <span class="section-kicker">BUILDS</span>
+    <h1 class="h2 fw-bold brand-font text-white mb-1">ВСЕ СБОРКИ</h1>
+    <p class="text-secondary mb-0">{{ builds|length }} готовых сетапов: витринные ПК, сборки киберспортсменов, стримеров и ютуберов. Любой можно забрать в свой гараж.</p>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-4">
+    <div class="d-flex flex-wrap gap-2">
+      <button class="filter-chip active" data-filter="all">Все <span class="chip-count">{{ builds|length }}</span></button>
+      {% for key, label, cnt in groups %}{% if cnt %}
+        <button class="filter-chip" data-filter="{{ key }}">{{ label }} <span class="chip-count">{{ cnt }}</span></button>
+      {% endif %}{% endfor %}
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center w-100 order-last" data-budget-row data-initial-budget="{{ active_budget }}">
+      <span class="small text-secondary me-1">Бюджет:</span>
+      <button class="filter-chip budget-chip active" data-min="0" data-max="1000000" data-key="all">Любой</button>
+      {% for key, label, lo, hi in budgets %}
+        <button class="filter-chip budget-chip" data-key="{{ key }}" data-min="{{ lo }}" data-max="{{ hi }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <label class="small text-secondary" for="sort-select">Сортировка</label>
+      <select id="sort-select" class="form-select form-select-sm bg-dark text-white border-secondary" style="width:auto;">
+        <option value="default">По умолчанию</option>
+        <option value="price-asc">Сначала дешевле</option>
+        <option value="price-desc">Сначала дороже</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-xl-3" id="builds-grid">
+    {% for b in builds %}
+    <div class="col filter-item" data-group="{{ b.build_group }}" data-price="{{ b.total_price }}" data-order="{{ loop.index }}"
+         data-search="{{ b.title }} {{ b.author }} {% for i in b.parts %}{{ i.brand }} {{ i.name }} {% endfor %}">
+      <div class="build-tile" style="--accent: {{ b.accent_color }};">
+        <a href="{{ url_for('build_detail', slug=b.slug) }}" class="build-tile-img">
+          {{ photo(b.cover_img, b.title, 'pc_build', 800) }}
+          <span class="build-group-pill">{{ b.group_label }}</span>
+          {% if b.person %}
+            <span class="build-person"><span class="mini-avatar">{{ b.person.nickname|initials }}</span>{{ b.person.nickname }}</span>
+          {% endif %}
+        </a>
+        <div class="p-3 p-lg-4 d-flex flex-column flex-grow-1">
+          <div class="small text-secondary">{{ b.author }}</div>
+          <h2 class="h5 fw-bold text-white mb-2"><a href="{{ url_for('build_detail', slug=b.slug) }}" class="text-white text-decoration-none">{{ b.title }}</a></h2>
+          <p class="small text-secondary mb-3">{{ b.description }}</p>
+          <div class="spec-grid mb-3">
+            {% for k, v in b.specs.items() %}
+              <div><span>{{ k }}</span>{{ v }}</div>
+            {% endfor %}
+          </div>
+          <div class="periph-row mb-3">
+            {% for i in b.parts if i.slot_type != 'pc_build' %}
+              <span class="periph" title="{{ i.brand }} {{ i.name }}">{{ photo(i.image_url, i.name, i.category, 120) }}</span>
+            {% endfor %}
+          </div>
+          <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
+            <span class="fs-4 fw-bold text-white">${{ "%.0f"|format(b.total_price) }}</span>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('build_detail', slug=b.slug) }}" class="btn btn-sm btn-outline-light rounded-pill px-3">Подробнее</a>
+              {% if current_user_id %}
+                <form action="{{ url_for('clone_build', build_id=b.id) }}" method="POST">
+                  <button class="btn btn-sm btn-neon-purple rounded-pill px-3"><i class="bi bi-copy"></i> В гараж</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-sm btn-neon-purple rounded-pill px-3" data-clone-build="{{ b.id }}">В гараж</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="empty-state text-center text-secondary py-5" style="display:none;">Ничего не нашлось — попробуйте другой фильтр.</div>
+</div>
+{% endblock %}

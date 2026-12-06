@@ -1,0 +1,24 @@
+{% from "_macros.html" import photo with context %}
+{% set slot_titles = {'pc_build': 'Системный блок', 'mouse': 'Мышь', 'keyboard': 'Клавиатура', 'mousepad': 'Коврик', 'headset': 'Наушники'} %}
+<h2 class="h4 fw-bold brand-font mb-3 text-white">КОМПЛЕКТУЮЩИЕ И ДЕВАЙСЫ СЕТАПА</h2>
+<div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3">
+  {% for item in items %}
+  <div class="col">
+    <div class="product-card setup-item">
+      <div class="setup-item-img">{{ photo(item.image_url, item.name, item.category, 400) }}</div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <span class="small text-info fw-semibold text-uppercase">{{ slot_titles.get(item.slot_type, item.slot_type) }}</span>
+        <div class="small text-secondary">{{ item.brand }}</div>
+        <h3 class="h6 fw-bold text-white mb-1">{{ item.name }}</h3>
+        <div class="small text-secondary mb-3">
+          {% for sk, sv in item.specs.items() %}<span class="me-2"><strong class="text-light fw-semibold">{{ sk }}:</strong> {{ sv }}</span>{% endfor %}
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-auto">
+          <span class="fw-bold text-warning">${{ "%.0f"|format(item.price) }}</span>
+          <button class="btn btn-sm btn-outline-light rounded-pill btn-add-setup" data-product-id="{{ item.id }}">+ в сетап</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
