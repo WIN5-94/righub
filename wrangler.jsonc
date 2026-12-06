@@ -1,0 +1,24 @@
+// Настройки Cloudflare Workers для RigHub.
+// Страницы: папка dist. Регистрация и вход: cloudflare/worker.js. База: D1.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Должно совпадать с именем проекта на Cloudflare (у тебя righub)
+  "name": "righub",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "righub-db",
+      // Вставь сюда Database ID: Storage & Databases → D1 → righub-db (справа или вверху страницы)
+      "database_id": "b689e0ff-ebaa-4404-ba5c-bea93e6de183"
+    }
+  ],
+  "observability": { "enabled": true }
+}

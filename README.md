@@ -69,14 +69,19 @@ git push -u origin main
 1. Cloudflare → **Storage & Databases** → **D1 SQL Database** → **Create**, имя `righub-db`.
 2. В базе открой **Console**, вставь весь текст из `cloudflare/schema.sql` и нажми **Execute**.
 
-### 3. Cloudflare Pages
-1. **Workers & Pages** → **Create** → вкладка **Pages** → **Connect to Git** → репозиторий `righub`:
-   - Framework preset: `None`
+### 3. Cloudflare Workers (основной вариант)
+1. Открой базу `righub-db` и скопируй **Database ID**. Вставь его в `wrangler.jsonc`
+   вместо `ВСТАВЬ_СЮДА_DATABASE_ID` (кавычки оставь) и сделай `git push`.
+2. **Workers & Pages** → **Create application** → **From Git repository** → репозиторий `righub`
+   (или открой уже созданный проект `righub` → **Settings** → **Build**):
    - Build command: `pip install -r requirements.txt && python build_static.py`
-   - Build output directory: `dist`
-2. После первой сборки: **Settings** → **Bindings** → **Add** → **D1 database**:
-   Variable name `DB`, база `righub-db`. Сохрани.
-3. **Deployments** → у последней сборки **Retry deployment** (база подключается только к новой сборке).
+   - Deploy command: `npx wrangler deploy`
+3. Проект → **Settings** → **Domains & Routes** → включи **workers.dev**.
+
+### Вариант: Cloudflare Pages
+Если в аккаунте доступно создание проекта Pages, код тоже подойдёт: `functions/api/[[path]].js`.
+Build command тот же, Build output directory: `dist`, а базу подключить в
+**Settings** → **Bindings** → **D1 database** с именем `DB`.
 
 Демо-аккаунт: `demo` / `demo1234`. Зарегистрированных пользователей видно в D1 → righub-db → Tables → users.
 

@@ -123,7 +123,7 @@ def main():
 
     count = sum(len(files) for _, _, files in os.walk(OUT))
     print(f"Готово: {len(urls) + 2} страниц, {count} файлов в папке dist")
-    print("Теперь перетащи папку dist в Cloudflare Pages.")
+    print("Страницы собраны в dist. Cloudflare выложит их вместе с регистрацией.")
 
 
 if __name__ == "__main__":
